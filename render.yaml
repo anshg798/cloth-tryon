@@ -1,0 +1,57 @@
+# render.yaml – Infrastructure-as-code for Render.com
+# Deploy with: render blueprint apply
+# Or connect this repo in the Render dashboard.
+#
+# ⚠️  The free Render instance (512 MB RAM, CPU-only) will work but is SLOW
+#     (~3–8 min per try-on). Upgrade to a Standard GPU instance for production.
+
+services:
+  - type: web
+    name: virtual-tryon-api
+    runtime: docker
+    plan: standard          # Change to 'free' for testing (very slow inference)
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+
+    # ── Scaling ──────────────────────────────────────────────────────────────
+    # Diffusion inference is GPU-bound and single-threaded per request.
+    # Scale horizontally (multiple replicas) for concurrency.
+    numInstances: 1
+
+    # ── Environment variables ─────────────────────────────────────────────────
+    envVars:
+      - key: DEVICE
+        value: cpu            # Change to 'cuda' on a GPU instance
+
+      - key: MIXED_PRECISION
+        value: "no"           # 'fp16' on GPU
+
+      - key: PORT
+        value: "8000"
+
+      - key: BASE_URL
+        # Render sets RENDER_EXTERNAL_URL automatically; mirror it here.
+        fromService:
+          name: virtual-tryon-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+
+      - key: RATE_LIMIT_RPM
+        value: "20"
+
+      - key: OUTPUT_TTL_HOURS
+        value: "2"
+
+      - key: OUTPUT_DIR
+        value: "/tmp/tryon_outputs"
+
+      # Set this in the Render dashboard as a SECRET if your model is gated:
+      # - key: HF_TOKEN
+      #   sync: false
+
+    # ── Disk (optional persistent storage) ────────────────────────────────────
+    # Uncomment if you want outputs to survive restarts:
+    # disk:
+    #   name: tryon-outputs
+    #   mountPath: /data/outputs
+    #   sizeGB: 10

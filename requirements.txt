@@ -1,0 +1,28 @@
+# ── Web framework ─────────────────────────────────────────────────────────────
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+python-multipart==0.0.17
+pydantic==2.9.2
+pydantic-settings==2.6.1
+
+# ── HuggingFace Space client (replaces local model weights) ──────────────────
+gradio_client==1.3.0         # calls the remote HF Space
+huggingface_hub==0.26.2      # for space duplication + token auth
+
+# ── Image processing (still needed for pre/post-processing) ──────────────────
+Pillow==10.4.0
+numpy==1.26.4
+
+# ── Utilities ─────────────────────────────────────────────────────────────────
+python-dotenv==1.0.1
+aiofiles==24.1.0
+
+# ── Heavy ML stack (only needed if running locally with DEVICE=cuda/cpu) ──────
+# Uncomment these ONLY if you want to run the model locally instead of via HF Space:
+# torch==2.4.1
+# torchvision==0.19.1
+# diffusers==0.31.0
+# transformers==4.46.3
+# accelerate==1.1.1
+# safetensors==0.4.5
+# opencv-python-headless==4.10.0.84
